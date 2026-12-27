@@ -5,6 +5,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.70"
     }
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.4"
+    }
   }
 }
 
@@ -94,14 +98,22 @@ resource "aws_iam_role_policy" "ai_gateway_least_privilege" {
   })
 }
 
-# 3. AWS Lambda Function (Secure GenAI Proxy)
+# 3. Package Python Lambda Function Automatically
+data "archive_file" "lambda_zip" {
+  type        = "zip"
+  source_file = "${path.module}/app.py"
+  output_path = "${path.module}/deployment.zip"
+}
+
+# 4. AWS Lambda Function (Secure GenAI Proxy)
 resource "aws_lambda_function" "ai_security_proxy" {
-  function_name = "bedrock-ai-security-proxy"
-  role          = aws_iam_role.ai_gateway_lambda_role.arn
-  handler       = "app.lambda_handler"
-  runtime       = "python3.12"
-  filename      = "deployment.zip"
-  timeout       = 30
+  function_name    = "bedrock-ai-security-proxy"
+  role             = aws_iam_role.ai_gateway_lambda_role.arn
+  handler          = "app.lambda_handler"
+  runtime          = "python3.12"
+  filename         = data.archive_file.lambda_zip.output_path
+  source_code_hash = data.archive_file.lambda_zip.output_base64sha256
+  timeout          = 30
 
   environment {
     variables = {
