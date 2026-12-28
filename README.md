@@ -2,6 +2,7 @@
 
 ## Overview
 This repository implements an **AWS-native AI security gateway** using **Amazon Bedrock Guardrails**, **AWS Lambda**, and **Terraform**. Every user prompt passes through automated security controls before reaching the foundation model, preventing prompt-injection attacks and sensitive data exposure.
+![Architecture Diagram](<./proj 2.png>)
 
 ## How It Works
 1. **User Request (`app.py`):** An AWS Lambda function receives a user prompt via JSON payload and invokes the **Amazon Bedrock Converse API** with `guardrailConfig` enforced.
